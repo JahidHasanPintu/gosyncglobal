@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { ConsultationData } from "./consultation.schema";
 
-const RECIPIENTS = ["hello@gosyncglobal.com", "shop.pfu2@gmail.com","jahidhasanpintu82@gmail.com"];
+const RECIPIENTS = ["hello@gosyncglobal.com", "shop.pfu2@gmail.com"];
 const FROM_NAME = "Gosyncglobal contact form";
 
 function getTransport() {
@@ -30,19 +30,22 @@ function getTransport() {
 
 export async function saveConsultation(data: ConsultationData): Promise<{ ok: boolean }> {
   const id = crypto.randomUUID();
-  const { error } = await supabaseAdmin.from("consultation_requests").insert({
-    id,
-    name: data.name,
-    company: data.company,
-    email: data.email,
-    phone: data.phone || null,
-    service_interest: data.serviceInterest || null,
-    message: data.message,
-  });
-  if (error) {
-    console.error("consultation insert failed", error.message);
-    return { ok: false };
+
+  try {
+    const { error } = await supabaseAdmin.from("consultation_requests").insert({
+      id,
+      name: data.name,
+      company: data.company,
+      email: data.email,
+      phone: data.phone || null,
+      service_interest: data.serviceInterest || null,
+      message: data.message,
+    });
+    if (error) console.error("consultation insert failed", error.message);
+  } catch (err) {
+    console.error("consultation insert failed", err);
   }
+
   if (data.website) return { ok: true }; // a bot: stored, not emailed
 
   try {
